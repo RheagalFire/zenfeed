@@ -83,6 +83,7 @@ const (
 	ProviderTypeGemini      ProviderType = "gemini"
 	ProviderTypeVolc        ProviderType = "volc" // Rename MaaS to ARK. 😄
 	ProviderTypeSiliconFlow ProviderType = "siliconflow"
+	ProviderTypeLiteLLM    ProviderType = "litellm"
 )
 
 var defaultEndpoints = map[ProviderType]string{
@@ -93,6 +94,7 @@ var defaultEndpoints = map[ProviderType]string{
 	ProviderTypeGemini:      "https://generativelanguage.googleapis.com/v1beta",
 	ProviderTypeVolc:        "https://ark.cn-beijing.volces.com/api/v3",
 	ProviderTypeSiliconFlow: "https://api.siliconflow.cn/v1",
+	ProviderTypeLiteLLM:    "http://localhost:4000/v1",
 }
 
 func (c *Config) Validate() error { //nolint:cyclop
@@ -104,7 +106,7 @@ func (c *Config) Validate() error { //nolint:cyclop
 	case "":
 		c.Provider = ProviderTypeOpenAI
 	case ProviderTypeOpenAI, ProviderTypeOpenRouter, ProviderTypeRequesty, ProviderTypeDeepSeek,
-		ProviderTypeGemini, ProviderTypeVolc, ProviderTypeSiliconFlow:
+		ProviderTypeGemini, ProviderTypeVolc, ProviderTypeSiliconFlow, ProviderTypeLiteLLM:
 	default:
 		return errors.Errorf("invalid provider: %s", c.Provider)
 	}
@@ -331,7 +333,7 @@ func (f *factory) Get(name string) LLM {
 
 func (f *factory) new(c *Config) LLM {
 	switch c.Provider {
-	case ProviderTypeOpenAI, ProviderTypeOpenRouter, ProviderTypeRequesty, ProviderTypeDeepSeek, ProviderTypeVolc, ProviderTypeSiliconFlow: //nolint:lll
+	case ProviderTypeOpenAI, ProviderTypeOpenRouter, ProviderTypeRequesty, ProviderTypeDeepSeek, ProviderTypeVolc, ProviderTypeSiliconFlow, ProviderTypeLiteLLM: //nolint:lll
 		return newCached(newOpenAI(c), f.Dependencies().KVStorage)
 
 	case ProviderTypeGemini:
